@@ -226,7 +226,7 @@
       canvas.style.cssText='position:absolute;left:-1.65746%;top:0;width:20.99448%;height:100%;pointer-events:none';
       canvas.setAttribute('aria-hidden','true');
       this.append(canvas);
-      let elapsed=0, start;
+      let elapsed=0, start, manual=false;
       const reduced=matchMedia('(prefers-reduced-motion: reduce)');
       const render=()=>{
         const box=canvas.getBoundingClientRect();
@@ -240,12 +240,18 @@
       };
       const tick=now=>{
         start??=now;
-        elapsed=reduced.matches?duration:Math.min(duration,(now-start)/1000);
+        elapsed=!manual && reduced.matches?duration:Math.min(duration,(now-start)/1000);
         render();
         if(elapsed<duration) this.frame=requestAnimationFrame(tick);
       };
       this.observer=new ResizeObserver(render);
       this.observer.observe(this);
+      this.replay=()=>{
+        cancelAnimationFrame(this.frame);
+        manual=true;
+        start=undefined;
+        this.frame=requestAnimationFrame(tick);
+      };
       this.frame=requestAnimationFrame(tick);
     }
     disconnectedCallback() {
