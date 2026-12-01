@@ -735,7 +735,7 @@ li.header__city::before {
 .replay:focus-visible{outline:2px solid #185634;outline-offset:3px}
 .logo-preview{width:min(724px,calc(100% - 40px));margin:clamp(48px,10vh,112px) auto}
 @media(max-width:890px){.header .header__wrapper{width:100%}.header[data-menu-open] .header-menu{display:block;max-height:none;width:100%}}
-</style><script defer src="winter-logo.js"></script></head>
+</style><script defer src="winter-logo.js?v=2"></script></head>
 <body><header class="header">
 <div class="header__wrapper">
 <div class="d-flex align-items-center">
@@ -978,12 +978,9 @@ li.header__city::before {
 </header>
 <main class="logo-preview" aria-label="Увеличенный логотип">
   <winter-logo><img src="logo.svg" width="181" height="44" alt="Капитал"></winter-logo>
-  <button type="button" class="replay">Проиграть анимацию</button>
+  <button type="button" class="replay" disabled>Проиграть анимацию</button>
 </main>
 <script>
-document.querySelector('.replay').addEventListener('click', () => {
-  document.querySelectorAll('winter-logo').forEach(logo => logo.replay());
-});
 const header = document.querySelector('header');
 const menuButton = header.querySelector('.header-menu__btn');
 menuButton.addEventListener('click', () => {

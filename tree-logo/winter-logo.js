@@ -261,4 +261,13 @@
     }
   }
   customElements.define('winter-logo',WinterLogo);
+  const replayButton=document.querySelector('.logo-preview .replay');
+  if (replayButton) {
+    const logos=Array.from(document.querySelectorAll('winter-logo'))
+      .filter(logo=>typeof logo.replay==='function');
+    if (logos.length) {
+      replayButton.addEventListener('click',()=>logos.forEach(logo=>logo.replay()));
+      replayButton.disabled=false;
+    }
+  }
 })();
