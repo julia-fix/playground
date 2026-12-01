@@ -175,7 +175,7 @@ const tau=Math.PI*2,frames=240,palette=["#0367fb","#017c00","#ffa4d9","#fbd237",
 [164,34,8.57,0.2,0.2,-7,3.73,6.45,161.5,34.5,1.68,6],
 [164,34,7.74,2.48,3.23,-9,0.91,1.01,162.5,35.5,0.8,1],
 [44,34,7.84,1.15,5.13,10,0.92,4.5,44,35,1.05,4,44.5,35.5,0.8,3]];
-const vortexStart = 1750; // Start on the first letter as the tree slows down.
+const vortexStart = 1000;
 const forwardDuration = 4000; // First half of the source's eight-second cycle.
 const exitDuration = 650;
 function motion(g, frame, core) {
