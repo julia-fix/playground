@@ -1,0 +1,87 @@
+@font-face {
+  font-family: Biolinum;
+  src: url("assets/subset-linbiolinum.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Biolinum;
+  src: url("assets/subset-linbiolinumob-1.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: white; font-family: Biolinum, Arial, sans-serif; background: #38444c; }
+.hero { position: relative; isolation: isolate; height: 100vh; height: 100dvh; overflow: hidden; }
+.facade, .facade img, .snow-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.facade img { object-fit: cover; object-position: center; }
+.hero::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 320px; pointer-events: none;
+  background: linear-gradient(181.6deg, transparent 31.8%, #000 124.25%);
+}
+.brand, header, .caption, .phone { position: absolute; z-index: 2; }
+.brand { top: 50px; left: 80px; width: 480px; aspect-ratio: 48 / 30; }
+.brand img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: left top; }
+header { right: 40px; top: 20px; display: grid; justify-items: end; gap: 2px; }
+.developer img { display: block; width: 144px; height: 40px; }
+.header-items { display: flex; gap: 8px; }
+.header-items > :where(div) {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 54px; border: 1px solid #ccc; border-radius: 6px; padding: 0 32px;
+  font-size: 14px; font-weight: 700; white-space: nowrap; backdrop-filter: blur(20px);
+}
+.video { min-width: 200px; }
+.video svg { width: 16px; }
+.apartments { min-width: 208px; }
+.apartments span:last-child { display: none; }
+.mortgage { min-width: 215px; }
+.square { width: 54px; padding: 0; }
+.square svg { width: 24px; }
+.menu { background: black; border-color: black; }
+.caption { bottom: 40px; left: 50%; width: max-content; max-width: 95%; transform: translateX(-50%); text-align: center; }
+h1 { margin: 0; font-size: 32px; font-weight: 400; line-height: 1.1; text-transform: uppercase; }
+.arrow { display: grid; height: 50px; place-content: center; }
+.arrow::after { content: ""; border: solid transparent; border-width: 9px 7px 0; border-top-color: white; }
+.phone {
+  display: grid; place-items: center; right: 20px; bottom: 50px; width: 62px; height: 62px;
+  border: 2px solid white; border-radius: 50%; background: #517491;
+}
+.phone svg { width: 45%; }
+.snow-layer { z-index: 3; pointer-events: none; overflow: hidden; }
+@media (min-width: 1540px) {
+  header { top: 30px; right: 60px; gap: 25px; }
+  .developer img { width: 164px; height: 46px; }
+  .header-items > :where(div) { font-size: 20px; }
+  .brand { top: min(230px, 23vh); left: 120px; }
+  .caption { bottom: 80px; }
+  h1 { font-size: 40px; }
+  .hero::after { height: 480px; }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  header { right: 20px; top: 10px; }
+  .header-items > :where(div) { min-width: 0; padding-inline: 16px; }
+  .header-items .square { padding: 0; }
+  .brand { width: 230px; }
+  h1 { font-size: 28px; }
+}
+@media (max-width: 999px) {
+  header { top: 10px; right: 10px; grid-template-columns: 107px 44px; align-items: center; gap: 8px; }
+  .developer img { width: 107px; height: 30px; }
+  .header-items { display: contents; }
+  .header-items > :where(div) { height: 40px; min-width: 0; padding: 0 10px; }
+  .menu { grid-column: 2; grid-row: 1; width: 44px; }
+  .video, .account, .apartments span:first-child { display: none; }
+  .apartments span:last-child { display: inline; }
+  .apartments, .mortgage { grid-column: 1 / -1; width: 100%; min-width: 0; border-radius: 4px; }
+  .apartments { background: #517491; border: 2px solid white; }
+  .brand { left: 50%; top: 179px; width: 230px; aspect-ratio: 300 / 86; transform: translateX(-50%); }
+  .brand img { object-position: center; }
+  .caption { bottom: 100px; }
+  h1 { font-size: clamp(22px, 7.2vw, 28px); }
+  .phone { width: 52px; height: 52px; bottom: 20px; }
+  .hero::after { height: 150px; }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  .brand { left: 18px; top: 12px; width: 170px; transform: none; }
+  .caption { bottom: 12px; }
+}

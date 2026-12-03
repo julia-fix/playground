@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ЖК «Роща» — снежки из-за края экрана</title>
+  <link rel="stylesheet" href="hero.css">
+  <script src="../edge-snowballs.js" defer></script>
+</head>
+<body>
+  <main class="hero">
+    <picture class="facade">
+      <source media="(max-width: 999px)" srcset="assets/8-slayd-1-4.webp">
+      <img src="assets/1-glavnaya-10.webp" fetchpriority="high" alt="">
+    </picture>
+    <div class="brand">
+      <picture>
+        <source media="(max-width: 999px)" srcset="assets/project-logo-light.svg">
+        <img src="assets/logo-2-1.svg" alt="Живи в Роще. Тут хорошо">
+      </picture>
+    </div>
+    <header>
+      <div class="developer"><img src="assets/company-logo-light.svg" alt="Капитал"></div>
+      <div class="header-items">
+        <div class="video">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor"/><path d="m8 6 6 4-6 4z" fill="currentColor"/></svg>
+          Видео о проекте
+        </div>
+        <div class="apartments"><span>Подобрать варианты</span><span>Выбрать квартиру</span></div>
+        <div class="mortgage">Ипотека от 2%</div>
+        <div class="account square">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
+        </div>
+        <div class="menu square">
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
+        </div>
+      </div>
+    </header>
+    <div class="caption">
+      <h1>Бизнес-класс в стиле<br>постмодернизма</h1>
+      <span class="arrow" aria-hidden="true"></span>
+    </div>
+    <div class="phone">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.7 2.4c.7-.3 1.4 0 1.7.7l1.8 4.1c.3.6.1 1.3-.4 1.7L8.1 10.4c1.4 2.5 3.1 4.2 5.7 5.6l1.5-1.8c.4-.5 1.1-.6 1.7-.4l4 1.9c.7.3 1 1 .8 1.7-.7 2.6-2.7 4.8-5.7 4.1C9.3 20 3.8 14.5 2.5 7.9 2 5.5 4 3.2 6.7 2.4Z"/></svg>
+    </div>
+    <div class="snow-layer" data-snowballs="edge-entry" aria-hidden="true" inert></div>
+  </main>
+</body>
+</html>

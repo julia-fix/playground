@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="edge-entry" width="440" height="450" viewBox="0 0 440 450" role="img" aria-labelledby="title">
+  <title id="title">Снежок летит вдаль и разбивается</title>
+  <style>
+    .ball, .splat, .chip, .gravity {
+      animation-duration: var(--cycle, 1.45s);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    :root:target { --cycle: 2s; }
+    /* Start the edge throw's impact at the contact frame (19% of two seconds). */
+    #impact:target { --cycle: 2s; }
+    #impact:target :is(.ball, .splat, .chip, .gravity) { animation-delay: -380ms; }
+    .ball { animation-name: throw; }
+    .splat { animation-name: impact; }
+    .chip { animation-name: scatter; }
+    .gravity { animation-name: fall; }
+
+    @keyframes throw {
+      0% { opacity: 0; transform: translateY(250px) scale(1); animation-timing-function: cubic-bezier(.18,.42,.55,.80); }
+      1.5% { opacity: 1; }
+      19% { opacity: 1; transform: translateY(0) scale(.76); }
+      21% { opacity: 1; transform: scale(.82,.61); }
+      21.1%, 100% { opacity: 0; transform: scale(.82,.61); }
+    }
+    @keyframes impact {
+      0%, 21% { opacity: 0; transform: scale(.76,.64); }
+      21.1% { opacity: 1; transform: scale(.76,.64); animation-timing-function: ease-out; }
+      25% { opacity: 1; transform: scale(1.13,.97); }
+      30% { transform: scale(1.04,.94); animation-timing-function: ease-in; }
+      40% { opacity: 1; transform: scale(.49,.46); }
+      45%, 100% { opacity: 0; transform: scale(.13); }
+    }
+    @keyframes scatter {
+      0%, 21% { opacity: 0; transform: scale(.35); }
+      22% { opacity: 1; transform: scale(.68); animation-timing-function: cubic-bezier(.14,.55,.42,.85); }
+      52% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(1); }
+      71%, 100% { opacity: 0; transform: translate(var(--end-x), var(--end-y)) rotate(var(--turn)) scale(.37); }
+    }
+    @keyframes fall {
+      0%, 22% { transform: translateY(0); }
+      22% { animation-timing-function: cubic-bezier(.5,0,.8,.42); }
+      71%, 100% { transform: translateY(83px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ball, .splat, .chip, .gravity { animation: none; }
+      .splat, .gravity { display: none; }
+    }
+  </style>
+  <defs>
+    <!-- A few asymmetric shapes keep the spray close to the drawn fragments. -->
+    <g id="chunk">
+      <path d="M-7 0C-7-4-1-7 3-7S7-4 7 0 4 6 0 6-7 4-7 0Z" fill="#9bcce9" stroke="#111" stroke-width="2"/>
+      <path d="M-6 0C-6-3 0-6 3-6S6-4 5-2 2 2-1 3-6 3-6 0Z" fill="white"/>
+    </g>
+    <path id="grain" d="M-3-1Q-2-4 1-3T3 2Q1 4-1 3T-3-1Z" fill="white" stroke="#111" stroke-width="1.5"/>
+  </defs>
+  <g id="impact" transform="translate(220 143)">
+    <g class="gravity">
+      <g class="chip" style="--x:-89px;--y:-59px;--end-x:-105px;--end-y:-67px;--spin:-88deg;--turn:-135deg"><use href="#chunk"/></g>
+      <g class="chip" style="--x:23px;--y:-99px;--end-x:27px;--end-y:-108px;--spin:70deg;--turn:103deg"><use href="#chunk" transform="scale(.83,1)"/></g>
+      <g class="chip" style="--x:104px;--y:-35px;--end-x:122px;--end-y:-40px;--spin:132deg;--turn:181deg"><use href="#chunk" transform="scale(.82,.66)"/></g>
+      <g class="chip" style="--x:-69px;--y:20px;--end-x:-79px;--end-y:22px;--spin:-57deg;--turn:-90deg"><use href="#chunk" transform="scale(.65,.82)"/></g>
+      <g class="chip" style="--x:47px;--y:42px;--end-x:53px;--end-y:48px;--spin:69deg;--turn:101deg"><use href="#grain"/></g>
+      <g class="chip" style="--x:76px;--y:-77px;--end-x:90px;--end-y:-85px;--spin:98deg;--turn:151deg"><use href="#grain"/></g>
+      <g class="chip" style="--x:-36px;--y:-89px;--end-x:-42px;--end-y:-97px;--spin:-72deg;--turn:-96deg"><use href="#grain" transform="scale(.8)"/></g>
+      <g class="chip" style="--x:-117px;--y:-15px;--end-x:-137px;--end-y:-18px;--spin:-115deg;--turn:-160deg"><use href="#grain" transform="scale(.68)"/></g>
+    </g>
+    <g class="ball">
+      <path d="M60-3C60 28 29 54-3 54S-60 29-60-1-34-54-3-54 60-33 60-3Z" fill="white"/>
+      <path d="M48-32C57-9 47 14 29 29 8 47-24 51-47 32-37 47-21 54-3 54 29 54 60 28 60-3 60-14 56-24 48-32Z" fill="#9bcce9"/>
+      <path d="M60-3C60 28 29 54-3 54S-60 29-60-1-34-54-3-54 60-33 60-3Z" fill="none" stroke="#111" stroke-width="4"/>
+    </g>
+    <g class="splat">
+      <g transform="translate(-61 -54)" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M84 10Q82 16 76 20T65 25Q64 24 66 18 64 17 55 23 53 24 54 17 54 11 47 15 41 16 40 23L38 32Q32 31 33 37 33 47 25 49L4 54Q3 58 16 57 34 57 35 61 33 68 36 70 34 75 38 77 41 80 35 89 32 98 37 94L43 83Q52 77 55 82 66 97 63 82 72 76 73 83 74 91 83 91 87 90 81 80 81 78 86 79 87 75 93 79 100 82 97 72 96 67 104 70 125 73 108 62L100 56Q98 53 107 49 129 40 109 44 102 46 97 35 92 27 85 25 83 23 90 15 98 6 84 10Z" fill="white" stroke="#111" stroke-width="4"/>
+        <path d="M15 54Q38 51 39 61T43 71M42 78Q51 72 57 77L61 83M66 76Q74 73 78 83M87 73Q94 78 94 71T105 66M45 45Q45 36 59 33" fill="none" stroke="#9bcce9" stroke-width="5"/>
+      </g>
+    </g>
+  </g>
+</svg>
