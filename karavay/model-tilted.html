@@ -3,13 +3,19 @@
 <title>Каравай — выглядывание под наклоном</title>
 <style>
 body{margin:0;background:#faf6ef;color:#38281d;font:16px system-ui}button{margin:1rem;padding:.6rem 1rem;font:inherit;cursor:pointer}
-canvas{position:fixed;right:0;bottom:12vh;width:min(310px,80vw);height:auto;transform:translateX(120%);touch-action:manipulation}
+.actor{position:fixed;right:0;bottom:12vh;width:min(310px,80vw);transform:translateX(120%);pointer-events:none}
+canvas{display:block;position:relative;width:100%;height:auto;touch-action:manipulation;pointer-events:auto}
+.sole-shadow{position:absolute;width:27%;height:4.6%;transform:translate(-50%,50%);background:radial-gradient(ellipse closest-side,rgba(52,34,22,.64),rgba(57,38,25,.31) 45%,rgba(60,40,26,0) 100%)}
 dialog{border:0;border-radius:16px;padding:1.5rem;color:inherit;background:#fffaf2;text-align:center;box-shadow:0 12px 40px #38281d33}
 dialog::backdrop{background:#38281d55}
 dialog p{margin:0 0 1rem}dialog button{margin:0}
 </style>
 <button id="play" disabled>Повторить</button>
-<canvas id="stage" width="600" height="660" role="button" tabindex="-1" aria-haspopup="dialog" aria-label="Каравай — открыть сообщение"></canvas>
+<div class="actor">
+  <span class="sole-shadow" aria-hidden="true" style="bottom:4.6%"></span>
+  <span class="sole-shadow" aria-hidden="true" style="bottom:5.3%"></span>
+  <canvas id="stage" width="600" height="660" role="button" tabindex="-1" aria-haspopup="dialog" aria-label="Каравай — открыть сообщение"></canvas>
+</div>
 <dialog id="message" aria-labelledby="message-text">
   <p id="message-text">Меня кликнули</p>
   <form method="dialog"><button>Закрыть</button></form>
@@ -65,14 +71,33 @@ function start(){
   const fragment=`precision highp float; varying vec3 normal,position,local; varying vec4 weave; uniform vec3 color;
     uniform sampler2D atlas,palmAtlas; uniform float material,blink; uniform vec3 armElbow,armWrist;
     vec2 uv(vec2 p){return (p-vec2(177.,22.))/vec2(264.,426.);}
-    float lid(vec2 p,float left,float top,float width,float height){
-      float i=p.x-left;
-      if(i<=0.||i>=width||p.y<top-7.||p.y>top+height+6.)return p.y;
-      float w=smoothstep(0.,6.,min(i,width-i))*blink*.975;
-      float middle=top+height*.64-i*.12, upper=mix(top,middle,w), lower=mix(top+height,middle,w);
-      if(p.y<upper)return mix(top-7.,top,(p.y-top+7.)/(upper-top+7.));
-      if(p.y<lower)return mix(top,top+height,(p.y-upper)/(lower-upper));
-      return mix(top+height,top+height+6.,(p.y-lower)/(top+height+6.-lower));
+    vec3 blinkEye(vec2 p,vec3 original,vec2 center,vec2 radius){
+      vec2 across=normalize(vec2(64.,-20.)); // line between the two painted eye centers
+      vec2 down=vec2(-across.y,across.x);
+      mat2 eyeToFace=mat2(across,down);
+      vec2 d=p-center;
+      vec2 q=vec2(dot(d,across),dot(d,down))/radius;
+      float r=length(q);
+      if(blink<=0.||r>=1.18)return original;
+      // Reconstruct the lid from skin around the socket, keeping the cheek and nose fixed.
+      vec3 skin=vec3(0.);
+      float total=0.;
+      for(int i=0;i<12;i++){
+        float a=(float(i)+.5)*.52359878;
+        vec2 rim=1.18*vec2(cos(a),sin(a));
+        vec2 delta=q-rim;
+        float weight=1./pow(.12+dot(delta,delta),2.);
+        skin+=weight*texture2D(atlas,uv(center+eyeToFace*(radius*rim))).rgb;
+        total+=weight;
+      }
+      skin/=total;
+      float fold=.16-.12*q.x*q.x;
+      vec2 source=vec2(q.x,fold+(q.y-fold)/max(.025,1.-blink));
+      float eye=1.-smoothstep(.97,1.18,length(source));
+      vec3 lid=mix(skin,texture2D(atlas,uv(center+eyeToFace*(radius*source))).rgb,eye*(1.-smoothstep(.91,1.,blink)));
+      float line=(1.-smoothstep(.012,.065,abs(q.y-fold)))*(1.-smoothstep(.78,.97,abs(q.x)));
+      lid=mix(lid,vec3(.39,.20,.10),line*smoothstep(.72,.99,blink));
+      return mix(original,lid,(1.-smoothstep(1.,1.18,r))*smoothstep(0.,.16,blink));
     }
     // Approximate the soft shadow of the bread and cord in torso coordinates.
     float softShadow(vec3 at,vec3 center,vec3 radii){
@@ -108,20 +133,15 @@ function start(){
       }
       if(material==1.){
         vec2 p=vec2(320.+local.x*116.,444.-local.y*116.);
-        vec2 facePoint=p; p.y=lid(p,257.,130.,55.,43.);p.y=lid(p,324.,111.,51.,42.);
         vec4 pigment=texture2D(atlas,uv(p));
+        if(p.y>424. && pigment.a<.98){
+          // Extend the sole color to the smoothed mesh edge.
+          pigment=texture2D(atlas,uv(p+vec2(0.,-2.)));
+        }
         if(pigment.a<.22)discard;
-        if(blink>.72){
-          bool nearEye=facePoint.x<314.;
-          vec2 center=nearEye?vec2(285.,154.):vec2(349.,135.);
-          float span=nearEye?21.:18.;
-          float x=(facePoint.x-center.x)/span;
-          float y=center.y+2.6*(1.-x*x)-2.5*x;
-          float fold=(nearEye?157.52:137.88)-.12*(facePoint.x-(nearEye?257.:324.));
-          float skinBand=(1.-smoothstep(1.0,2.4,abs(facePoint.y-fold)))*(1.-smoothstep(.94,1.08,abs(x)));
-          pigment.rgb=mix(pigment.rgb,texture2D(atlas,uv(vec2(p.x,nearEye?129.:110.))).rgb,skinBand*smoothstep(.72,.98,blink));
-          float stroke=(1.-smoothstep(.2,1.55,abs(facePoint.y-y)))*(1.-smoothstep(.82,1.,abs(x)));
-          pigment.rgb=mix(pigment.rgb,vec3(.39,.20,.10),stroke*smoothstep(.72,.98,blink));
+        if(blink>0.){
+          pigment.rgb=blinkEye(p,pigment.rgb,vec2(285.,152.5),vec2(22.5,22.));
+          pigment.rgb=blinkEye(p,pigment.rgb,vec2(349.,132.5),vec2(20.8,21.5));
         }
         float coat=smoothstep(251.,267.,p.y)*(1.-smoothstep(319.,329.,p.y))*(1.-smoothstep(283.,314.,p.x));
         vec3 upperCenter=mix(vec3(-.48,1.65,-.025),armElbow,.66);
@@ -333,6 +353,16 @@ function start(){
     const cols=Math.ceil(width/step)+1,rows=Math.ceil(height/step)+1;
     raster.width=cols;raster.height=rows;
     const c=raster.getContext('2d');c.drawImage(image,0,0,width/step,height/step);
+    if(!palm){
+      // Average the traced shoe outline before extracting its contour. The color atlas stays sharp.
+      const shoeRow=(424-22)/step;
+      c.save();
+      c.beginPath();c.rect(0,shoeRow,cols,rows-shoeRow);c.clip();
+      c.clearRect(0,shoeRow,cols,rows-shoeRow);
+      c.filter='blur(2px)';
+      c.drawImage(image,0,0,width/step,height/step);
+      c.restore();
+    }
     const pixels=c.getImageData(0,0,cols,rows).data;
     const dist=new Float32Array(cols*rows);
     const alpha=i=>pixels[i*4+3]/255;
@@ -418,18 +448,31 @@ function start(){
     const lift=.105*Math.sin(Math.PI*u)**2;
     return {lead,trail,leadLift:beat%2?lift:0,trailLift:beat%2?0:lift};
   }
+  const peekOffset=49.2; // percent of canvas width hidden at the first blink
+  const actor=canvas.parentElement;
+  const shadows=actor.querySelectorAll('.sole-shadow');
+  function placeShadow(element,x,lift,opacity){
+    const raised=lift/.105;
+    element.style.left=(50+100*(x+.14)/3.88)+'%';
+    element.style.transform='translate(-50%,50%) scale('+(1+.22*raised)+')';
+    element.style.opacity=opacity*(1-.5*raised);
+  }
   function render(t){
     const exiting=t>=leaveStart;
     const step=exiting?sideSteps(t,leaveStart,leaveDuration,5,3.88*.80):
-                       sideSteps(t,2.50,1.82,3,3.88*.48);
+                       sideSteps(t,2.50,1.82,3,3.88*peekOffset/100);
     const middle=(step.lead+step.trail)/2;
     // The leading shoe changes with direction. Both offsets use the same world units as projection.
     const left=exiting?step.trail-middle:middle-step.lead;
     gl.uniform4f(loc.feet,left,exiting?step.trailLift:step.leadLift,-left,exiting?step.leadLift:step.trailLift);
     gl.uniform1f(loc.stepBob,.19*(step.leadLift+step.trailLift));
     gl.uniform1f(loc.peekLean,(22*pi/180)*(1-smooth((t-1.98)/.55)));
-    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);model(t);
-    return exiting?100*middle/3.88:120-72*smooth((t-.3)/1.10)-100*middle/3.88;
+    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const opacity=smooth((t-2.25)/.28);
+    placeShadow(shadows[0],-.50+left,exiting?step.trailLift:step.leadLift,opacity);
+    placeShadow(shadows[1],.46-left,exiting?step.leadLift:step.trailLift,opacity);
+    model(t);
+    return exiting?100*middle/3.88:120-(120-peekOffset)*smooth((t-.3)/1.10)-100*middle/3.88;
   }
   const message=document.querySelector('#message'), hitPixel=new Uint8Array(4);
   let frameTime=0;
@@ -455,7 +498,7 @@ function start(){
 
       frameTime=t;
       const offset=render(t);
-      canvas.style.transform='translateX('+offset+'%)';canvas.tabIndex=offset<75?0:-1;
+      actor.style.transform='translateX('+offset+'%)';canvas.tabIndex=offset<75?0:-1;
       if(!motion.matches&&t<leaveStart+leaveDuration)job=requestAnimationFrame(draw);else button.disabled=false;}
     draw(start)}
   
