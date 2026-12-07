@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каравай — объёмный прототип</title>
+<style>
+body{margin:0;background:#faf6ef;color:#38281d;font:16px system-ui}button{margin:1rem;padding:.6rem 1rem;font:inherit;cursor:pointer}
+canvas{position:fixed;right:0;bottom:12vh;width:min(310px,80vw);height:auto;transform:translateX(100%);pointer-events:none}
+</style>
+<button id="play" disabled>Повторить</button>
+<canvas id="stage" width="600" height="660" role="img" aria-label="Объёмный Каравай выглядывает, моргает и машет рукой"></canvas>
+<p id="status" role="status"></p><script src="model.js"></script></html>

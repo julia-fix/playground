@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каравай машет рукой</title>
+<style>
+  body { margin: 0; background: #faf6ef; color: #38281d; font: 1rem system-ui, sans-serif; }
+  button { margin: 1rem; padding: .6rem 1rem; font: inherit; cursor: pointer; }
+  canvas { position: fixed; right: 0; bottom: 12vh; width: min(256px, 70vw);
+    height: auto; pointer-events: none; transform: translateX(100%); }
+</style>
+<button id="replay" disabled>Повторить</button>
+<canvas width="512" height="506" role="img" aria-label="Каравай выглядывает справа, моргает и машет рукой"></canvas>
+
+<script>
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const replay = document.querySelector('#replay');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function load(name) {
+    const image = new Image();
+    image.src = name + '.webp';
+    return image;
+  }
+  const body = load('body');
+  const liftFrames = load('arm-lift');
+  const firstWave = load('first-wave');
+  const wave = load('wave-cycle');
+  function ease(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  }
+
+  function drawBlink(left, top, width, height, amount) {
+    for (let i = 0; i < width; i++) {
+      const x = left + i;
+      const weight = ease(Math.min(i, width - i) / 6) * amount * .97;
+      const middle = top + height * .64 - i * .12;
+      const bottom = top + height;
+      const upperLid = top + (middle - top) * weight;
+      const lowerLid = bottom + (middle - bottom) * weight;
+      ctx.drawImage(body, x, top-7, 1, 7, x, top-7, 1, upperLid-top+7);
+      ctx.drawImage(body, x, top, 1, height, x, upperLid, 1, lowerLid-upperLid);
+      ctx.drawImage(body, x, bottom, 1, 6, x, lowerLid, 1, bottom+6-lowerLid);
+    }
+  }
+
+  function drawArmSample(image, position) {
+    const frame = Math.round(position);
+    const x = (frame % 8) * 162;
+    const y = Math.floor(frame / 8) * 188;
+    ctx.drawImage(image, x, y, 162, 188, 114, 168, 162, 188);
+  }
+
+  function drawPose(t) {
+    const lift = Math.min(1, Math.max(0, (t - 2390) / 1540));
+    const elapsed = Math.min(3120, Math.max(0, t - 4110));
+    const cycle = Math.min(2, Math.floor(elapsed / 1040));
+    const local = elapsed - 1040 * cycle;
+    const outward = ease(local / 465);
+    const inward = ease((local - 520) / 465);
+    const reach = outward - inward;
+    const lean = -.006 * Math.sin(Math.PI * lift) + .008 * reach;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(300, 439);
+    ctx.transform(1, 0, lean, 1, 0, 0);
+    ctx.translate(-300, -439);
+
+    ctx.drawImage(body, 0, 0);
+    if (t <= 4110) {
+      drawArmSample(liftFrames, 96 * lift);
+    } else if (cycle === 0 && local < 465) {
+      drawArmSample(firstWave, 36 * local / 465);
+    } else {
+      drawArmSample(wave, 64 * (1 - reach));
+    }
+    const blink = ease((t - 1810) / 115) - ease((t - 1975) / 155);
+    if (blink > 0) {
+      drawBlink(257, 130, 55, 43, blink);
+      drawBlink(324, 111, 51, 42, blink);
+    }
+
+    ctx.restore();
+  }
+
+  let pendingFrame;
+  function play() {
+    cancelAnimationFrame(pendingFrame);
+    replay.disabled = true;
+    const start = performance.now();
+    function draw(now) {
+      const reduced = reducedMotion.matches;
+      const t = reduced ? 9600 : now - start;
+      const offset = 80 - 40 * ease((t - 350) / 1100)
+        - 40 * ease((t - 2490) / 1100) + 80 * ease((t - 9600) / 1350);
+      canvas.style.transform = 'translateX(' + offset + '%)';
+      drawPose(t);
+      if (!reduced && t < 10950) pendingFrame = requestAnimationFrame(draw);
+      else replay.disabled = false;
+    }
+    draw(start);
+  }
+  Promise.all([body,liftFrames,firstWave,wave].map(image => image.decode())).then(() => {
+    replay.onclick = play;
+    reducedMotion.addEventListener('change', play);
+    play();
+  });
+</script>
+</html>
+
