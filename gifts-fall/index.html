@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Галоп оленя</title>
+
+  <link rel="stylesheet" href="winter-sky.css">
+  <style>
+    main {
+      min-height: 94svh; position: relative; z-index: 1;
+      display: grid; align-content: center; justify-items: center; gap: 20px;
+      color: #eef4fa; font: 15px/1.35 system-ui, sans-serif;
+    }
+    .modes { display: flex; padding: 4px; background: #101f36; border-radius: 22px; }
+    .modes a { text-decoration: none; }
+    button, .modes a { font: inherit; color: inherit; background: none; border: 0; border-radius: 18px; padding: 7px 14px; cursor: pointer; }
+    button[aria-pressed="true"] { background: #e2edf4; color: #142946; }
+    .modes a:focus-visible, button:focus-visible { outline: 2px solid #ffc765; }
+    section { height: min(65svh, 510px); width: min(96vw, 850px); display: flex; justify-content: center; align-items: center; }
+    section[hidden] { display: none; }
+    section > img, section > picture, picture img, .team { display: block; width: 100%; height: 100%; object-fit: contain; }
+    figure { margin: 0; flex: 1; min-width: 0; height: 100%; display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 7px; }
+    figure img, figure svg { width: 100%; height: 100%; object-fit: contain; }
+    figcaption { text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="gallop" aria-label="Галоп">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="reindeer-pose.webp">
+        <img src="reindeer-gallop.svg" width="360" height="500" alt="Ближний олень из оригинальной упряжки">
+      </picture>
+    </section>
+    <section id="comparison" aria-label="Сравнение в исходной позе" hidden>
+      <figure>
+        <svg viewBox="245 126 360 500" role="img" aria-label="Фрагмент исходного рисунка с упряжкой">
+          <image href="santa-flight.webp" width="720" height="606"/>
+        </svg>
+        <figcaption>Оригинал</figcaption>
+      </figure>
+      <figure>
+        <img src="reindeer-pose.webp" alt="Олень отдельно в исходной позе">
+        <figcaption>Собранный олень</figcaption>
+      </figure>
+    </section>
+    <section id="team" aria-label="Два оленя в упряжке" hidden>
+    </section>
+    <nav class="modes" aria-label="Режим просмотра">
+      <button type="button" aria-controls="gallop" aria-pressed="true">Галоп</button>
+      <button type="button" aria-controls="comparison" aria-pressed="false">Сравнение</button>
+      <button type="button" aria-controls="team" aria-pressed="false">Упряжка</button>
+      <a href="flight.html">Полёт</a>
+    </nav>
+  </main>
+  <script src="team.js"></script>
+  <script>
+    const buttons = document.querySelectorAll('.modes button');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const mode of buttons) {
+          const selected = mode === button;
+          mode.setAttribute('aria-pressed', String(selected));
+          document.getElementById(mode.getAttribute('aria-controls')).hidden = !selected;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

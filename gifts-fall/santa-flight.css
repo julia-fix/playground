@@ -1,0 +1,130 @@
+/* Add the .santa-sky markup from index.html anywhere in the page body. */
+.santa-sky {
+  --sleigh: min(clamp(108px, 18vw, 290px), 29vh);
+  --crossing: 16s;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 50vh;
+  height: 50svh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.santa-sky__track {
+  position: absolute;
+  left: calc(-1.15 * var(--sleigh));
+  top: 4%;
+  width: calc(100% + 1.3 * var(--sleigh));
+  height: calc(92% - var(--sleigh));
+  animation: santa-cross var(--crossing) linear infinite;
+}
+
+.santa-sky__wave {
+  height: 100%;
+  animation: santa-wave var(--crossing) ease-in-out infinite;
+}
+
+.santa-sky__sleigh {
+  display: block;
+  width: var(--sleigh);
+  height: auto;
+  transform-origin: 50% 55%;
+  animation: santa-bank var(--crossing) ease-in-out infinite;
+}
+
+@keyframes santa-cross {
+  to { transform: translateX(100%); }
+}
+
+@keyframes santa-wave {
+  0%, 100% { transform: translateY(67%); }
+  14% { transform: translateY(18%); }
+  23% { transform: translateY(49%); }
+  27% { transform: translateY(51%); }
+  39% { transform: translateY(86%); }
+  54% { transform: translateY(32%); }
+  63% { transform: translateY(55%); }
+  81% { transform: translateY(10%); }
+  89% { transform: translateY(22%); }
+}
+
+@keyframes santa-bank {
+  0%, 14%, 23%, 27%, 39%, 54%, 63%, 81%, 89%, 100% { transform: rotate(0deg); }
+  7%, 46% { transform: rotate(-8deg); }
+  19%, 33% { transform: rotate(6deg); }
+  59% { transform: rotate(4deg); }
+  72% { transform: rotate(-6deg); }
+  85% { transform: rotate(2deg); }
+  95% { transform: rotate(8deg); }
+}
+
+@media (max-width: 600px) {
+  .santa-sky { --crossing: 10s; }
+  .gift img { scale: .7; }
+}
+
+.gifts {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gift {
+  position: absolute;
+  --gift-size: clamp(56px, 5vw, 72px);
+  top: 85%;
+  width: var(--gift-size);
+  height: var(--gift-size);
+  translate: -50% -50%;
+  transform: rotate(var(--initial-angle));
+  padding: 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: gift-drop 4s cubic-bezier(.36, .12, .73, .59) both;
+}
+
+.gift img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gift:focus-visible { outline: 3px solid #ffc765; }
+
+.gift-popup {
+  box-sizing: border-box;
+  width: min(290px, 90vw);
+  padding: 28px 20px 22px;
+  border: 0;
+  border-radius: 20px;
+  background: #f3f8fc;
+  color: #142946;
+  box-shadow: 0 12px 48px #101e3d55;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+.gift-popup::backdrop { background: #101e3d66; }
+.gift-popup img { object-fit: contain; }
+.gift-popup h2 { margin: 12px 0 18px; font-size: 20px; }
+.gift-popup button {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 20px;
+  background: #142946;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes gift-drop {
+  from { top: var(--release-y); transform: rotate(var(--initial-angle)); }
+  to { top: calc(100% + var(--gift-size)); transform: rotate(var(--final-angle)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift { animation: none; }
+  .santa-sky__track, .santa-sky__wave, .santa-sky__sleigh { animation: none; }
+  .santa-sky__track { left: 8%; top: 15%; }
+}
