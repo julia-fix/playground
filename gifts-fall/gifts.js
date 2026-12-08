@@ -4,6 +4,7 @@
   const popup = document.querySelector('.gift-popup');
   const caughtImage = popup.querySelector('img');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const releasePoint = new DOMPoint(130, 330);
   const presents = [
     ['Маленький красный подарок.svg', 'красный подарок'],
     ['Синий подарок.svg', 'синий подарок'],
@@ -11,6 +12,8 @@
     ['Высокий подарок.svg', 'высокий подарок'],
   ];
   let next = 0;
+  let firstFrame;
+  let interval;
 
   function drop() {
     if (document.hidden) return;
@@ -19,11 +22,11 @@
     if (reducedMotion.matches) {
       if (layer.childElementCount) return;
     } else {
-      // At x=155 the transparent gap between the body and runner spans y=405–434.
-      const gap = new DOMPoint(155, 420).matrixTransform(team.getScreenCTM());
-      if (gap.x < 0 || gap.x > layer.clientWidth) return;
-      x = gap.x;
-      y = gap.y;
+      const edge = releasePoint.matrixTransform(team.getScreenCTM());
+      // Allow room for the corners of a rotated 72px gift at the viewport edges.
+      if (edge.x < 51 || edge.x > layer.clientWidth - 51) return;
+      x = edge.x;
+      y = edge.y;
     }
 
     const [file, name] = presents[next];
@@ -47,21 +50,39 @@
     layer.append(gift);
 
     gift.setAttribute('aria-haspopup', 'dialog');
-    gift.addEventListener('click', () => {
+    function collect() {
+      if (popup.open || !gift.isConnected) return;
       caughtImage.src = image.src;
       caughtImage.alt = name;
       popup.showModal();
       gift.remove();
+    }
+    gift.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && event.isPrimary) {
+        event.preventDefault();
+        collect();
+      }
     });
+    gift.addEventListener('click', collect);
     if (!reducedMotion.matches) {
       gift.addEventListener('animationend', () => gift.remove(), { once: true });
+    }
+    return true;
+  }
+
+  function startDrops() {
+    if (drop()) {
+      interval = setInterval(drop, 2500);
+    } else {
+      firstFrame = requestAnimationFrame(startDrops);
     }
   }
 
   reducedMotion.addEventListener('change', () => {
+    cancelAnimationFrame(firstFrame);
+    clearInterval(interval);
     layer.replaceChildren();
-    drop();
+    startDrops();
   });
-  drop();
-  setInterval(drop, 2500);
+  startDrops();
 })();
