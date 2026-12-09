@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Полёт новой упряжки</title>
+  <link rel="stylesheet" href="winter-sky.css">
+  <link rel="stylesheet" href="santa-flight.css">
+  <style>
+    .santa-sky { --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh); }
+  </style>
+</head>
+<body>
+  <main class="santa-sky" aria-label="Полёт упряжки по ночному небу">
+    <div class="santa-sky__track">
+      <div class="santa-sky__wave">
+        <svg id="team" class="santa-sky__sleigh" viewBox="-20 -20 760 552" role="img" aria-label="Дед Мороз с подарками в санях, запряжённых двумя оленями"></svg>
+      </div>
+    </div>
+  </main>
+  <div class="gifts" role="group" aria-label="Падающие подарки"></div>
+  <dialog class="gift-popup" aria-labelledby="gift-title">
+    <img alt="" width="96" height="96">
+    <h2 id="gift-title">Вы поймали подарок!</h2>
+    <form method="dialog"><button autofocus>Закрыть</button></form>
+  </dialog>
+  <script src="doodle-team.js"></script>
+  <script src="flight-motion.js"></script>
+  <script src="gifts.js"></script>
+</body>
+</html>

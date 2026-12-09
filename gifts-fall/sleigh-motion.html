@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Движения упряжки</title>
+  <link rel="stylesheet" href="winter-sky.css">
+  <style>
+    main {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      gap: 2vw;
+      box-sizing: border-box;
+      padding: 2vw;
+    }
+    #team {
+      display: block;
+      width: min(100%, 125svh, 1100px);
+      height: auto;
+    }
+
+    figure { margin: 0; width: min(100%, 42svh); text-align: center; }
+    .deer-gallop { grid-column: 2; }
+    .deer-gallop svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #solo-gallop:not(.playing) .solo-body { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      #solo-gallop.playing .solo-rest { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #solo-gallop .solo-body { display: none; }
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: .65rem; font: 500 1rem/1.4 system-ui, sans-serif; color: #101e3d; background: #e4eff6; border-radius: .4rem; display: inline-block; padding: .2rem .65rem; }
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; align-content: center; gap: 1rem; }
+      .deer-gallop { grid-column: 1; }
+      figure { width: min(55vw, 32svh); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg id="team" viewBox="-20 -20 760 552" role="img" aria-label="Дед Мороз с подарками в санях, запряжённых двумя оленями"></svg>
+    <figure>
+      <img src="doodle-deer-original.svg" width="232" height="316" alt="Ближний олень с красным носом и зелёным бантом, в исходной позе">
+      <figcaption>Олень из оригинала</figcaption>
+    </figure>
+    <figure class="deer-gallop">
+      <svg id="solo-gallop" viewBox="0 -22 696 984" role="img" aria-label="Тот же олень в галопе">
+        <use class="solo-rest" href="#solo-art"/>
+      </svg>
+      <figcaption>Олень в галопе</figcaption>
+    </figure>
+  </main>
+  <script src="doodle-team.js"></script>
+  <script src="flight-motion.js"></script>
+</body>
+</html>

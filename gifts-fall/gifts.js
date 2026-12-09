@@ -1,10 +1,11 @@
 (() => {
   const layer = document.querySelector('.gifts');
-  const team = document.querySelector('#team svg');
+  const marker = document.querySelector('#gift-release');
+  const origin = marker || document.querySelector('#team svg');
   const popup = document.querySelector('.gift-popup');
   const caughtImage = popup.querySelector('img');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const releasePoint = new DOMPoint(130, 330);
+  const releasePoint = marker ? new DOMPoint() : new DOMPoint(130, 330);
   const presents = [
     ['Маленький красный подарок.svg', 'красный подарок'],
     ['Синий подарок.svg', 'синий подарок'],
@@ -22,7 +23,7 @@
     if (reducedMotion.matches) {
       if (layer.childElementCount) return;
     } else {
-      const edge = releasePoint.matrixTransform(team.getScreenCTM());
+      const edge = releasePoint.matrixTransform(origin.getScreenCTM());
       // Allow room for the corners of a rotated 72px gift at the viewport edges.
       if (edge.x < 51 || edge.x > layer.clientWidth - 51) return;
       x = edge.x;

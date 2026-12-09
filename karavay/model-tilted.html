@@ -3,8 +3,15 @@
 <title>Каравай — выглядывание под наклоном</title>
 <style>
 body{margin:0;background:#faf6ef;color:#38281d;font:16px system-ui}button{margin:1rem;padding:.6rem 1rem;font:inherit;cursor:pointer}
-.actor{position:fixed;right:0;bottom:12vh;width:min(310px,80vw);transform:translateX(120%);pointer-events:none}
+.actor{position:fixed;right:0;bottom:clamp(24px,min(6.75vw,12vh),150px);width:clamp(150px,16.146vw,360px);max-width:80vw;container-type:inline-size;transform:translateX(120%);pointer-events:none}
 canvas{display:block;position:relative;width:100%;height:auto;touch-action:manipulation;pointer-events:auto}
+.dismiss{position:absolute;top:6%;right:15%;width:36px;height:36px;margin:0;padding:0;border:0;background:transparent;color:#000;font:bold 28px/1 system-ui;-webkit-text-stroke:2px #fff;paint-order:stroke fill;pointer-events:auto}
+.dismiss:not([hidden]){animation:show-dismiss .24s ease-out both}
+@container (max-width:220px){.dismiss{top:auto;bottom:90%;right:9%}}
+@media (min-width:1920px){.dismiss{font-size:clamp(28px,calc(28px + (100vw - 1920px) / 160),34px);width:1.286em;height:1.286em}}
+@keyframes show-dismiss{from{opacity:0;transform:translateY(5px) scale(.85)}to{opacity:1;transform:none}}
+.actor.dismissed{opacity:0;transition:opacity .35s ease-out}
+@media(prefers-reduced-motion:reduce){.dismiss:not([hidden]){animation:none}.actor.dismissed{transition:none}}
 .sole-shadow{position:absolute;width:27%;height:4.6%;transform:translate(-50%,50%);background:radial-gradient(ellipse closest-side,rgba(52,34,22,.64),rgba(57,38,25,.31) 45%,rgba(60,40,26,0) 100%)}
 dialog{border:0;border-radius:16px;padding:1.5rem;color:inherit;background:#fffaf2;text-align:center;box-shadow:0 12px 40px #38281d33}
 dialog::backdrop{background:#38281d55}
@@ -15,6 +22,7 @@ dialog p{margin:0 0 1rem}dialog button{margin:0}
   <span class="sole-shadow" aria-hidden="true" style="bottom:4.6%"></span>
   <span class="sole-shadow" aria-hidden="true" style="bottom:5.3%"></span>
   <canvas id="stage" width="600" height="660" role="button" tabindex="-1" aria-haspopup="dialog" aria-label="Каравай — открыть сообщение"></canvas>
+  <button type="button" class="dismiss" aria-label="Скрыть Каравайчика" hidden>×</button>
 </div>
 <dialog id="message" aria-labelledby="message-text">
   <p id="message-text">Меня кликнули</p>
@@ -493,14 +501,56 @@ function start(){
       message.showModal();
     }
   });
-  function play(){cancelAnimationFrame(job);button.disabled=true;const start=performance.now();
-    function draw(now){const t=motion.matches?liftEnd:1.10*(now-start)/1000;
-
-      frameTime=t;
-      const offset=render(t);
-      actor.style.transform='translateX('+offset+'%)';canvas.tabIndex=offset<75?0:-1;
-      if(!motion.matches&&t<leaveStart+leaveDuration)job=requestAnimationFrame(draw);else button.disabled=false;}
-    draw(start)}
+  const dismiss=actor.querySelector('.dismiss');
+  const speed=1.10, entryEnd=2.50+1.82, repeatDelayMs=30000;
+  const dismissKey='karavay.model-tilted.dismissed';
+  let timer;
+  function showFrame(t){
+    frameTime=t;
+    const offset=render(t);
+    actor.style.transform='translateX('+offset+'%)';
+    canvas.tabIndex=offset<75?0:-1;
+  }
+  function play(){
+    cancelAnimationFrame(job);
+    clearTimeout(timer);
+    button.disabled=true;
+    actor.inert=false;
+    actor.classList.remove('dismissed');
+    dismiss.hidden=true;
+    const start=performance.now();
+    function finishExit(){
+      actor.style.transform='translateX(120%)';
+      actor.inert=true;
+      dismiss.hidden=true;
+      button.disabled=false;
+      timer=setTimeout(play,repeatDelayMs);
+    }
+    if(motion.matches){
+      showFrame(liftEnd);
+      dismiss.hidden=false;
+      timer=setTimeout(finishExit,(leaveStart-entryEnd)*1000/speed);
+      return;
+    }
+    function draw(now){
+      const t=(now-start)*speed/1000;
+      if(t>=leaveStart+leaveDuration){finishExit();return}
+      showFrame(t);
+      dismiss.hidden=t<entryEnd||t>=leaveStart;
+      job=requestAnimationFrame(draw);
+    }
+    draw(start);
+  }
+  dismiss.onclick=()=>{
+    cancelAnimationFrame(job);
+    clearTimeout(timer);
+    actor.classList.add('dismissed');
+    try{sessionStorage.setItem(dismissKey,'1')}catch{}
+    actor.inert=true;
+    canvas.tabIndex=-1;
+    button.disabled=false;
+    button.focus({preventScroll:true});
+  };
   
   let sculpt,palmSculpt;
   function loadArtwork(data){
@@ -517,7 +567,15 @@ function start(){
   Promise.all([loadArtwork(artworkData),loadArtwork(palmData)]).then(([body,palm])=>{
     sculpt=buildSculpt(body);palmSculpt=buildSculpt(palm,true);
     bindArtwork(body,0,loc.atlas);bindArtwork(palm,1,loc.palmAtlas);
-    button.onclick=play;motion.addEventListener('change',play);play();
+    button.onclick=()=>{
+      try{sessionStorage.removeItem(dismissKey)}catch{}
+      play();
+    };
+    motion.addEventListener('change',()=>{if(!actor.inert)play()});
+    let dismissed=false;
+    try{dismissed=sessionStorage.getItem(dismissKey)==='1'}catch{}
+    if(dismissed){actor.inert=true;button.disabled=false}
+    else play();
   }).catch(()=>{document.querySelector('#status').textContent='Не удалось загрузить модель.'});
 }
 </script></html>
