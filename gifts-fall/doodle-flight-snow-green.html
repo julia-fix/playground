@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Полёт новой упряжки</title>
+  <link rel="stylesheet" href="winter-sky.css">
+  <link rel="stylesheet" href="santa-flight.css">
+  <style>
+    .santa-sky, .gifts {
+      --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh);
+    }
+    .santa-sky {
+      height: calc(1.45 * var(--sleigh));
+    }
+    .santa-sky__track {
+      height: calc(.55 * var(--sleigh));
+    }
+    .santa-sky__track, .santa-sky__wave, .santa-sky__sleigh {
+      animation-iteration-count: 1;
+      animation-fill-mode: forwards;
+    }
+    .gifts {
+      --snow-depth: 44vh;
+    }
+    .gift-sign {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      width: min(80vw, 680px);
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+    }
+    @media (orientation: portrait) {
+      .gifts { --snow-depth: min(44vh, 48vw); }
+    }
+    .gift {
+      --gift-size: calc(.392 * var(--sleigh));
+      --gift-padding: calc(.05 * var(--gift-size));
+      padding: var(--gift-padding);
+      /* Place the lower face of the isometric box inside the snow. */
+      top: calc(100% - var(--snow-depth) * var(--snow-above-bottom) - var(--gift-size) * .18 + var(--gift-padding));
+      --hill-angle: atan2(calc(var(--snow-depth) * var(--hill-slope)), 100vw);
+      transform: rotate(var(--hill-angle));
+      animation: land-on-snow var(--fall-time) var(--fall-easing) both;
+    }
+    .gift img { scale: 1; object-position: center bottom; }
+    @keyframes land-on-snow {
+      from { top: var(--release-y); transform: rotate(calc(var(--hill-angle) - var(--flight-turn))) scale(var(--release-scale)); }
+      to { transform: rotate(var(--hill-angle)) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gift { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="santa-sky" aria-label="Полёт упряжки по ночному небу">
+    <div class="santa-sky__track">
+      <div class="santa-sky__wave">
+        <svg id="team" class="santa-sky__sleigh" viewBox="-20 -20 760 552" role="img" aria-label="Дед Мороз с подарками в санях, запряжённых двумя оленями"></svg>
+      </div>
+    </div>
+  </main>
+  <svg class="gift-sign" role="img" aria-label="Лови подарок" xmlns="http://www.w3.org/2000/svg" width="720" height="112" viewBox="40 201 720 112">
+  <defs>
+    <filter id="xl-glow" width="140%" height="160%" x="-20%" y="-30%">
+      <feGaussianBlur in="SourceGraphic" result="a" stdDeviation="2.2" />
+      <feGaussianBlur in="SourceGraphic" result="b" stdDeviation="7" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="a" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <g fill="#0e2f4d" fill-opacity=".85" class="text">
+    <g class="line" data-line="0" style="--line:0;--lines:1">
+      <g class="word" data-word="0" style="--word:0">
+        <g class="glyph xl-base" data-char="Л" data-i="0" style="--i:0;--n:11;--li:0;--ln:11;--line:0;--word:0;--rx:0.17;--ry:0.98">
+          <path d="M65.39 278.28c8.31 0 12.57-4.72 16.02-22.91 1.49-8.01 2.92-15.87 4.41-24.32h11.53v46.18h11v-55.39H77.29c-2.02 11-3.82 21.63-6.06 32.41-2.62 12.2-4.64 13.62-7.41 13.62a8 8 0 0 1-2.4-.37l-2.02 9.95c1.65.6 3.29.83 5.99.83" />
+        </g>
+        <g class="glyph xl-base" data-char="О" data-i="1" style="--i:1;--n:11;--li:1;--ln:11;--line:0;--word:0;--rx:0.77;--ry:0.87">
+          <path d="M149.97 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.78 10.48-24.78 28.52c0 17.96 10.11 28.97 24.78 28.97m0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.47 7.11 13.47 19.01c0 11.83-5.24 19.39-13.47 19.39" />
+        </g>
+        <g class="glyph xl-base" data-char="В" data-i="2" style="--i:2;--n:11;--li:2;--ln:11;--line:0;--word:0;--rx:0.23;--ry:0.73">
+          <path d="M191.59 277.23h19.76c12.2 0 21.48-5.17 21.48-16.32 0-7.48-4.42-11.68-10.4-13.1v-.37c4.71-1.65 7.56-6.89 7.56-11.98 0-10.33-8.69-13.62-20.06-13.62h-18.34Zm11.08-32.86V230.3h6.58c6.66 0 9.96 1.94 9.96 6.81 0 4.41-3.07 7.26-10.11 7.26Zm0 24.33v-16.1h7.71c7.63 0 11.67 2.25 11.67 7.64 0 5.76-4.11 8.46-11.67 8.46Z" />
+        </g>
+        <g class="glyph xl-base" data-char="И" data-i="3" style="--i:3;--n:11;--li:3;--ln:11;--line:0;--word:0;--rx:0.27;--ry:0.42">
+          <path d="M248.55 277.23h11.68l16.16-29.72 5.62-11.82h.37c-.6 5.98-1.42 12.95-1.42 19.31v22.23h10.93v-55.39h-11.68l-16.17 29.56-5.61 11.91h-.38c.53-5.77 1.43-13.1 1.43-19.39v-22.08h-10.93Z" />
+        </g>
+      </g>
+      <g class="word" data-word="1" style="--word:1">
+        <g class="glyph xl-base" data-char="П" data-i="4" style="--i:4;--n:11;--li:4;--ln:11;--line:0;--word:1;--rx:0.91;--ry:0.36">
+          <path d="M333.86 277.23h11.08v-46.18h20.13v46.18h11.01v-55.39h-42.22Z" />
+        </g>
+        <g class="glyph xl-base" data-char="О" data-i="5" style="--i:5;--n:11;--li:5;--ln:11;--line:0;--word:1;--rx:0.53;--ry:0.71">
+          <path d="M417.69 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.77 10.48-24.77 28.52c0 17.96 10.1 28.97 24.77 28.97m0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.48 7.11 13.48 19.01c0 11.83-5.24 19.39-13.48 19.39" />
+        </g>
+        <g class="glyph xl-base" data-char="Д" data-i="6" style="--i:6;--n:11;--li:6;--ln:11;--line:0;--word:1;--rx:0.59;--ry:0.63">
+          <path d="M489.62 231.05v36.9h-21.33c2.55-4.12 4.49-10.11 5.99-17.89 1.35-7.49 1.95-11.53 3.22-19.01Zm11.01 36.9v-46.11h-31.59c-1.87 10.85-2.84 16.62-4.72 26.72-2.69 13.77-5.46 18.49-7.85 19.39h-2.55v6.88l.97 18.34h9.81v-15.94h31.74v15.94h9.8l.97-18.34v-6.88Z" />
+        </g>
+        <g class="glyph xl-base" data-char="А" data-i="7" style="--i:7;--n:11;--li:7;--ln:11;--line:0;--word:1;--rx:0.51;--ry:0.85">
+          <path d="m531.84 254.4 1.65-6.06a405 405 0 0 0 4.71-18.12h.3c1.65 5.99 3.15 12.35 4.87 18.12l1.64 6.06Zm19.46 22.83h11.6l-17.81-55.39h-13.03l-17.73 55.39h11.22l3.89-14.22h17.97Z" />
+        </g>
+        <g class="glyph xl-base" data-char="Р" data-i="8" style="--i:8;--n:11;--li:8;--ln:11;--line:0;--word:1;--rx:0.88;--ry:0.39">
+          <path d="M575.4 277.23h11.08v-19.69h7.41c11.9 0 21.41-5.69 21.41-18.34 0-13.09-9.43-17.36-21.71-17.36H575.4Zm11.08-28.44V230.6h6.29c7.63 0 11.68 2.17 11.68 8.6 0 6.37-3.67 9.59-11.31 9.59Z" />
+        </g>
+        <g class="glyph xl-base" data-char="О" data-i="9" style="--i:9;--n:11;--li:9;--ln:11;--line:0;--word:1;--rx:0.03;--ry:0.87">
+          <path d="M653.32 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.77 10.48-24.77 28.52c0 17.96 10.1 28.97 24.77 28.97m0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.48 7.11 13.48 19.01c0 11.83-5.24 19.39-13.48 19.39" />
+        </g>
+        <g class="glyph xl-base" data-char="К" data-i="10" style="--i:10;--n:11;--li:10;--ln:11;--line:0;--word:1;--rx:0.76;--ry:0.72">
+          <path d="m721.74 247.74 6.28-11.08c2.55-4.42 3.97-5.54 6.52-5.54.52 0 1.42.08 2.24.37l1.87-10.03a11 11 0 0 0-4.11-.67c-5.99 0-9.81 2.4-14.15 10.03l-7.34 13.17h-7.03v-22.15h-11.08v55.39h11.08V252.9h7.03l15.35 24.33H740Z" />
+        </g>
+      </g>
+    </g>
+  </g>
+  <g fill="none" stroke-dasharray="0 8.61" stroke-linecap="round" stroke-width="4.49" filter="url(#xl-glow)">
+    <g class="xl-a">
+      <g class="line" data-line="0" style="--line:0;--lines:1">
+        <g class="word" data-word="0" style="--word:0">
+          <g stroke="#43e693" class="glyph xl-g" data-char="Л" data-i="0" style="--i:0;--n:11;--li:0;--ln:11;--line:0;--word:0;--rx:0.17;--ry:0.98">
+            <path d="M65.39 278.28c8.31 0 12.57-4.72 16.02-22.91 1.49-8.01 2.92-15.87 4.41-24.32h11.53v46.18h11v-55.39H77.29c-2.02 11-3.82 21.63-6.06 32.41-2.62 12.2-4.64 13.62-7.41 13.62a8 8 0 0 1-2.4-.37l-2.02 9.95c1.65.6 3.29.83 5.99.83Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="О" data-i="1" style="--i:1;--n:11;--li:1;--ln:11;--line:0;--word:0;--rx:0.77;--ry:0.87">
+            <path d="M149.97 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.78 10.48-24.78 28.52c0 17.96 10.11 28.97 24.78 28.97Zm0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.47 7.11 13.47 19.01c0 11.83-5.24 19.39-13.47 19.39Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="В" data-i="2" style="--i:2;--n:11;--li:2;--ln:11;--line:0;--word:0;--rx:0.23;--ry:0.73">
+            <path d="M191.59 277.23h19.76c12.2 0 21.48-5.17 21.48-16.32 0-7.48-4.42-11.68-10.4-13.1v-.37c4.71-1.65 7.56-6.89 7.56-11.98 0-10.33-8.69-13.62-20.06-13.62h-18.34Zm11.08-32.86V230.3h6.58c6.66 0 9.96 1.94 9.96 6.81 0 4.41-3.07 7.26-10.11 7.26Zm0 24.33v-16.1h7.71c7.63 0 11.67 2.25 11.67 7.64 0 5.76-4.11 8.46-11.67 8.46Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="И" data-i="3" style="--i:3;--n:11;--li:3;--ln:11;--line:0;--word:0;--rx:0.27;--ry:0.42">
+            <path d="M248.55 277.23h11.68l16.16-29.72 5.62-11.82h.37c-.6 5.98-1.42 12.95-1.42 19.31v22.23h10.93v-55.39h-11.68l-16.17 29.56-5.61 11.91h-.38c.53-5.77 1.43-13.1 1.43-19.39v-22.08h-10.93Z" />
+          </g>
+        </g>
+        <g class="word" data-word="1" style="--word:1">
+          <g stroke="#43e693" class="glyph xl-g" data-char="П" data-i="4" style="--i:4;--n:11;--li:4;--ln:11;--line:0;--word:1;--rx:0.91;--ry:0.36">
+            <path d="M333.86 277.23h11.08v-46.18h20.13v46.18h11.01v-55.39h-42.22Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="О" data-i="5" style="--i:5;--n:11;--li:5;--ln:11;--line:0;--word:1;--rx:0.53;--ry:0.71">
+            <path d="M417.69 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.77 10.48-24.77 28.52c0 17.96 10.1 28.97 24.77 28.97Zm0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.48 7.11 13.48 19.01c0 11.83-5.24 19.39-13.48 19.39Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="Д" data-i="6" style="--i:6;--n:11;--li:6;--ln:11;--line:0;--word:1;--rx:0.59;--ry:0.63">
+            <path d="M489.62 231.05v36.9h-21.33c2.55-4.12 4.49-10.11 5.99-17.89 1.35-7.49 1.95-11.53 3.22-19.01Zm11.01 36.9v-46.11h-31.59c-1.87 10.85-2.84 16.62-4.72 26.72-2.69 13.77-5.46 18.49-7.85 19.39h-2.55v6.88l.97 18.34h9.81v-15.94h31.74v15.94h9.8l.97-18.34v-6.88Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="А" data-i="7" style="--i:7;--n:11;--li:7;--ln:11;--line:0;--word:1;--rx:0.51;--ry:0.85">
+            <path d="m531.84 254.4 1.65-6.06a405 405 0 0 0 4.71-18.12h.3c1.65 5.99 3.15 12.35 4.87 18.12l1.64 6.06Zm19.46 22.83h11.6l-17.81-55.39h-13.03l-17.73 55.39h11.22l3.89-14.22h17.97Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="Р" data-i="8" style="--i:8;--n:11;--li:8;--ln:11;--line:0;--word:1;--rx:0.88;--ry:0.39">
+            <path d="M575.4 277.23h11.08v-19.69h7.41c11.9 0 21.41-5.69 21.41-18.34 0-13.09-9.43-17.36-21.71-17.36H575.4Zm11.08-28.44V230.6h6.29c7.63 0 11.68 2.17 11.68 8.6 0 6.37-3.67 9.59-11.31 9.59Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="О" data-i="9" style="--i:9;--n:11;--li:9;--ln:11;--line:0;--word:1;--rx:0.03;--ry:0.87">
+            <path d="M653.32 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.77 10.48-24.77 28.52c0 17.96 10.1 28.97 24.77 28.97Zm0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.48 7.11 13.48 19.01c0 11.83-5.24 19.39-13.48 19.39Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="К" data-i="10" style="--i:10;--n:11;--li:10;--ln:11;--line:0;--word:1;--rx:0.76;--ry:0.72">
+            <path d="m721.74 247.74 6.28-11.08c2.55-4.42 3.97-5.54 6.52-5.54.52 0 1.42.08 2.24.37l1.87-10.03a11 11 0 0 0-4.11-.67c-5.99 0-9.81 2.4-14.15 10.03l-7.34 13.17h-7.03v-22.15h-11.08v55.39h11.08V252.9h7.03l15.35 24.33H740Z" />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g stroke-dashoffset="4.3" class="xl-b">
+      <g class="line" data-line="0" style="--line:0;--lines:1">
+        <g class="word" data-word="0" style="--word:0">
+          <g stroke="#43e693" class="glyph xl-g" data-char="Л" data-i="0" style="--i:0;--n:11;--li:0;--ln:11;--line:0;--word:0;--rx:0.17;--ry:0.98">
+            <path d="M65.39 278.28c8.31 0 12.57-4.72 16.02-22.91 1.49-8.01 2.92-15.87 4.41-24.32h11.53v46.18h11v-55.39H77.29c-2.02 11-3.82 21.63-6.06 32.41-2.62 12.2-4.64 13.62-7.41 13.62a8 8 0 0 1-2.4-.37l-2.02 9.95c1.65.6 3.29.83 5.99.83Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="О" data-i="1" style="--i:1;--n:11;--li:1;--ln:11;--line:0;--word:0;--rx:0.77;--ry:0.87">
+            <path d="M149.97 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.78 10.48-24.78 28.52c0 17.96 10.11 28.97 24.78 28.97Zm0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.47 7.11 13.47 19.01c0 11.83-5.24 19.39-13.47 19.39Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="В" data-i="2" style="--i:2;--n:11;--li:2;--ln:11;--line:0;--word:0;--rx:0.23;--ry:0.73">
+            <path d="M191.59 277.23h19.76c12.2 0 21.48-5.17 21.48-16.32 0-7.48-4.42-11.68-10.4-13.1v-.37c4.71-1.65 7.56-6.89 7.56-11.98 0-10.33-8.69-13.62-20.06-13.62h-18.34Zm11.08-32.86V230.3h6.58c6.66 0 9.96 1.94 9.96 6.81 0 4.41-3.07 7.26-10.11 7.26Zm0 24.33v-16.1h7.71c7.63 0 11.67 2.25 11.67 7.64 0 5.76-4.11 8.46-11.67 8.46Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="И" data-i="3" style="--i:3;--n:11;--li:3;--ln:11;--line:0;--word:0;--rx:0.27;--ry:0.42">
+            <path d="M248.55 277.23h11.68l16.16-29.72 5.62-11.82h.37c-.6 5.98-1.42 12.95-1.42 19.31v22.23h10.93v-55.39h-11.68l-16.17 29.56-5.61 11.91h-.38c.53-5.77 1.43-13.1 1.43-19.39v-22.08h-10.93Z" />
+          </g>
+        </g>
+        <g class="word" data-word="1" style="--word:1">
+          <g stroke="#43e693" class="glyph xl-g" data-char="П" data-i="4" style="--i:4;--n:11;--li:4;--ln:11;--line:0;--word:1;--rx:0.91;--ry:0.36">
+            <path d="M333.86 277.23h11.08v-46.18h20.13v46.18h11.01v-55.39h-42.22Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="О" data-i="5" style="--i:5;--n:11;--li:5;--ln:11;--line:0;--word:1;--rx:0.53;--ry:0.71">
+            <path d="M417.69 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.77 10.48-24.77 28.52c0 17.96 10.1 28.97 24.77 28.97Zm0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.48 7.11 13.48 19.01c0 11.83-5.24 19.39-13.48 19.39Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="Д" data-i="6" style="--i:6;--n:11;--li:6;--ln:11;--line:0;--word:1;--rx:0.59;--ry:0.63">
+            <path d="M489.62 231.05v36.9h-21.33c2.55-4.12 4.49-10.11 5.99-17.89 1.35-7.49 1.95-11.53 3.22-19.01Zm11.01 36.9v-46.11h-31.59c-1.87 10.85-2.84 16.62-4.72 26.72-2.69 13.77-5.46 18.49-7.85 19.39h-2.55v6.88l.97 18.34h9.81v-15.94h31.74v15.94h9.8l.97-18.34v-6.88Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="А" data-i="7" style="--i:7;--n:11;--li:7;--ln:11;--line:0;--word:1;--rx:0.51;--ry:0.85">
+            <path d="m531.84 254.4 1.65-6.06a405 405 0 0 0 4.71-18.12h.3c1.65 5.99 3.15 12.35 4.87 18.12l1.64 6.06Zm19.46 22.83h11.6l-17.81-55.39h-13.03l-17.73 55.39h11.22l3.89-14.22h17.97Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="Р" data-i="8" style="--i:8;--n:11;--li:8;--ln:11;--line:0;--word:1;--rx:0.88;--ry:0.39">
+            <path d="M575.4 277.23h11.08v-19.69h7.41c11.9 0 21.41-5.69 21.41-18.34 0-13.09-9.43-17.36-21.71-17.36H575.4Zm11.08-28.44V230.6h6.29c7.63 0 11.68 2.17 11.68 8.6 0 6.37-3.67 9.59-11.31 9.59Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="О" data-i="9" style="--i:9;--n:11;--li:9;--ln:11;--line:0;--word:1;--rx:0.03;--ry:0.87">
+            <path d="M653.32 278.28c14.67 0 24.78-11.01 24.78-28.97s-10.11-28.52-24.78-28.52-24.77 10.48-24.77 28.52c0 17.96 10.1 28.97 24.77 28.97Zm0-9.58c-8.23 0-13.47-7.56-13.47-19.39 0-11.9 5.24-19.01 13.47-19.01s13.48 7.11 13.48 19.01c0 11.83-5.24 19.39-13.48 19.39Z" />
+          </g>
+          <g stroke="#43e693" class="glyph xl-g" data-char="К" data-i="10" style="--i:10;--n:11;--li:10;--ln:11;--line:0;--word:1;--rx:0.76;--ry:0.72">
+            <path d="m721.74 247.74 6.28-11.08c2.55-4.42 3.97-5.54 6.52-5.54.52 0 1.42.08 2.24.37l1.87-10.03a11 11 0 0 0-4.11-.67c-5.99 0-9.81 2.4-14.15 10.03l-7.34 13.17h-7.03v-22.15h-11.08v55.39h11.08V252.9h7.03l15.35 24.33H740Z" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <style>@keyframes xl-on{0%,75.5%,to{opacity:0}1.33%,3.33%,71.33%{opacity:1}2.33%{opacity:.2}}@keyframes xl-chaseA{0%{opacity:1}50%{opacity:.35}}@keyframes xl-chaseB{0%{opacity:.35}50%{opacity:1}}.xl-base,.xl-g{animation:xl-on 6s calc(var(--i)/max(var(--n) - 1,1)*1.3199999999999998s - 6s) infinite linear both}.xl-a>*{animation:xl-chaseA 1s infinite steps(1)}.xl-b>*{animation:xl-chaseB 1s infinite steps(1)}@media(prefers-reduced-motion:reduce){.xl-g,.xl-base,.xl-a>*,.xl-b>*{animation:none}}</style>
+</svg>
+  <div class="gifts" data-land-on-snow role="group" aria-label="Падающие подарки"></div>
+  <dialog class="gift-popup" aria-labelledby="gift-title">
+    <img alt="" width="96" height="96">
+    <h2 id="gift-title">Вы поймали подарок!</h2>
+    <form method="dialog"><button autofocus>Закрыть</button></form>
+  </dialog>
+  <script src="doodle-team.js"></script>
+  <script src="flight-motion.js"></script>
+  <script>
+    const track = document.querySelector('.santa-sky__track');
+    const sleigh = document.querySelector('#team');
+    const widthsPerSecond = 0.8;
+    let crossingMs;
+
+    function sizeFlight() {
+      const speed = parseFloat(getComputedStyle(sleigh).width) * widthsPerSecond;
+      const duration = 1000 * parseFloat(getComputedStyle(track).width) / speed;
+      if (duration === crossingMs) return;
+      const crossing = track.getAnimations()[0];
+      const phase = crossingMs && crossing ? Math.min(1, crossing.currentTime / crossingMs) : 0;
+      track.style.setProperty('--crossing', duration + 'ms');
+      for (const animation of track.getAnimations({subtree: true})) {
+        animation.currentTime = phase * duration;
+      }
+      crossingMs = duration;
+    }
+
+    sizeFlight();
+    const flightResize = new ResizeObserver(sizeFlight);
+    flightResize.observe(track);
+    flightResize.observe(sleigh);
+  </script>
+  <script src="gifts.js"></script>
+</body>
+</html>
