@@ -7,7 +7,16 @@
   <link rel="stylesheet" href="winter-sky.css">
   <link rel="stylesheet" href="santa-flight.css">
   <style>
-    .santa-sky { --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh); }
+    .santa-sky {
+      --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh);
+      --crossing: 12s;
+    }
+    @media (max-width: 600px) {
+      .santa-sky {
+        --crossing: 7.5s;
+        height: min(50svh, calc(var(--sleigh) + 18vw + 16px));
+      }
+    }
   </style>
 </head>
 <body>
