@@ -7,52 +7,12 @@
   <link rel="stylesheet" href="winter-sky.css">
   <link rel="stylesheet" href="santa-flight.css">
   <style>
-    .santa-sky, .gifts {
-      --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh);
-    }
     .santa-sky {
+      --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh);
       height: calc(1.45 * var(--sleigh));
     }
     .santa-sky__track {
       height: calc(.55 * var(--sleigh));
-    }
-    .santa-sky__track, .santa-sky__wave, .santa-sky__sleigh {
-      animation-iteration-count: 1;
-      animation-fill-mode: forwards;
-    }
-    .gifts {
-      --snow-depth: 44vh;
-    }
-    .gift-sign {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      translate: -50% -50%;
-      width: min(80vw, 680px);
-      height: auto;
-      z-index: 3;
-      pointer-events: none;
-    }
-    @media (orientation: portrait) {
-      .gifts { --snow-depth: min(44vh, 48vw); }
-    }
-    .gift {
-      --gift-size: calc(.392 * var(--sleigh));
-      --gift-padding: calc(.05 * var(--gift-size));
-      padding: var(--gift-padding);
-      /* Place the lower face of the isometric box inside the snow. */
-      top: calc(100% - var(--snow-depth) * var(--snow-above-bottom) - var(--gift-size) * .18 + var(--gift-padding));
-      --hill-angle: atan2(calc(var(--snow-depth) * var(--hill-slope)), 100vw);
-      transform: rotate(var(--hill-angle));
-      animation: land-on-snow var(--fall-time) var(--fall-easing) both;
-    }
-    .gift img { scale: 1; object-position: center bottom; }
-    @keyframes land-on-snow {
-      from { top: var(--release-y); transform: rotate(calc(var(--hill-angle) - var(--flight-turn))) scale(var(--release-scale)); }
-      to { transform: rotate(var(--hill-angle)) scale(1); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .gift { animation: none; }
     }
   </style>
 </head>
@@ -64,8 +24,7 @@
       </div>
     </div>
   </main>
-  <img class="gift-sign" src="gift-sign.svg" alt="Лови подарок" width="720" height="112">
-  <div class="gifts" data-land-on-snow role="group" aria-label="Падающие подарки"></div>
+  <div class="gifts" data-drop-min-ms="1200" data-drop-max-ms="2000" role="group" aria-label="Падающие подарки"></div>
   <dialog class="gift-popup" aria-labelledby="gift-title">
     <img alt="" width="96" height="96">
     <h2 id="gift-title">Вы поймали подарок!</h2>
@@ -84,7 +43,7 @@
       const duration = 1000 * parseFloat(getComputedStyle(track).width) / speed;
       if (duration === crossingMs) return;
       const crossing = track.getAnimations()[0];
-      const phase = crossingMs && crossing ? Math.min(1, crossing.currentTime / crossingMs) : 0;
+      const phase = crossingMs && crossing ? (crossing.currentTime % crossingMs) / crossingMs : 0;
       track.style.setProperty('--crossing', duration + 'ms');
       for (const animation of track.getAnimations({subtree: true})) {
         animation.currentTime = phase * duration;
