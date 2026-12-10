@@ -9,16 +9,22 @@ body {
 }
 body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
 body::before {
-  background-image: radial-gradient(1px 1px at 23px 16px, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 50px 73px, #d6edff, transparent);
-  background-size: 137px 129px, 237px 179px;
+  background: url("winter-stars.svg") center / 100% 100% no-repeat;
 }
 body::after {
   top: 56%;
+  clip-path: inset(10% 0 0);
   background:
     radial-gradient(ellipse 75% 82% at 20% 139%, #edf5f8 99%, transparent 100%),
     radial-gradient(ellipse 70% 80% at 90% 117%, #c8dce8 99%, transparent 100%),
     radial-gradient(ellipse 90% 74% at 5% 98%, #96b4cb 99%, transparent 100%);
+  background-repeat: no-repeat;
+}
+@media (orientation: portrait) {
+  body::after {
+    top: auto;
+    height: min(44vh, 48vw);
+  }
 }
 #team .still { display: none; }
 @media (prefers-reduced-motion: reduce) {
