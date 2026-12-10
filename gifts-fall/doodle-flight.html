@@ -9,13 +9,10 @@
   <style>
     .santa-sky {
       --sleigh: min(clamp(124.2px, 20.7vw, 333.5px), 33.35vh);
-      --crossing: 12s;
+      height: calc(1.45 * var(--sleigh));
     }
-    @media (max-width: 600px) {
-      .santa-sky {
-        --crossing: 7.5s;
-        height: min(50svh, calc(var(--sleigh) + 18vw + 16px));
-      }
+    .santa-sky__track {
+      height: calc(.55 * var(--sleigh));
     }
   </style>
 </head>
@@ -27,7 +24,7 @@
       </div>
     </div>
   </main>
-  <div class="gifts" role="group" aria-label="Падающие подарки"></div>
+  <div class="gifts" data-drop-min-ms="1200" data-drop-max-ms="2000" role="group" aria-label="Падающие подарки"></div>
   <dialog class="gift-popup" aria-labelledby="gift-title">
     <img alt="" width="96" height="96">
     <h2 id="gift-title">Вы поймали подарок!</h2>
@@ -35,6 +32,30 @@
   </dialog>
   <script src="doodle-team.js"></script>
   <script src="flight-motion.js"></script>
+  <script>
+    const track = document.querySelector('.santa-sky__track');
+    const sleigh = document.querySelector('#team');
+    const widthsPerSecond = 0.8;
+    let crossingMs;
+
+    function sizeFlight() {
+      const speed = parseFloat(getComputedStyle(sleigh).width) * widthsPerSecond;
+      const duration = 1000 * parseFloat(getComputedStyle(track).width) / speed;
+      if (duration === crossingMs) return;
+      const crossing = track.getAnimations()[0];
+      const phase = crossingMs && crossing ? (crossing.currentTime % crossingMs) / crossingMs : 0;
+      track.style.setProperty('--crossing', duration + 'ms');
+      for (const animation of track.getAnimations({subtree: true})) {
+        animation.currentTime = phase * duration;
+      }
+      crossingMs = duration;
+    }
+
+    sizeFlight();
+    const flightResize = new ResizeObserver(sizeFlight);
+    flightResize.observe(track);
+    flightResize.observe(sleigh);
+  </script>
   <script src="gifts.js"></script>
 </body>
 </html>

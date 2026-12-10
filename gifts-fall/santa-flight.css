@@ -86,7 +86,7 @@
   background: transparent;
   pointer-events: auto;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   animation: gift-drop 4s cubic-bezier(.36, .12, .73, .59) both;
 }
 

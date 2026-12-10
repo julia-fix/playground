@@ -1,5 +1,7 @@
 (() => {
   const layer = document.querySelector('.gifts');
+  const minDelay = Number(layer.dataset.dropMinMs ?? 2500);
+  const maxDelay = Number(layer.dataset.dropMaxMs ?? minDelay);
   const marker = document.querySelector('#gift-release');
   const origin = marker || document.querySelector('#team svg');
   const popup = document.querySelector('.gift-popup');
@@ -14,7 +16,20 @@
   ];
   let next = 0;
   let firstFrame;
-  let interval;
+  let dropTimer;
+  let caughtPointer = null;
+  let heldGift = null;
+
+  function finishCatch(event) {
+    if (event.pointerId !== caughtPointer) return;
+    caughtPointer = null;
+    heldGift.remove();
+    heldGift = null;
+    popup.showModal();
+  }
+  // Capture can move off the gift layer before the finger lifts.
+  window.addEventListener('pointerup', finishCatch, true);
+  window.addEventListener('pointercancel', finishCatch, true);
 
   function drop() {
     if (document.hidden) return;
@@ -52,28 +67,45 @@
 
     gift.setAttribute('aria-haspopup', 'dialog');
     function collect() {
-      if (popup.open || !gift.isConnected) return;
+      if (popup.open || caughtPointer !== null || !gift.isConnected) return false;
       caughtImage.src = image.src;
       caughtImage.alt = name;
-      popup.showModal();
-      gift.remove();
+      return true;
     }
     gift.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'touch' && event.isPrimary) {
+      if (event.isPrimary && event.button === 0 && collect()) {
         event.preventDefault();
-        collect();
+        caughtPointer = event.pointerId;
+        heldGift = gift;
+        gift.style.animationPlayState = 'paused';
+        layer.setPointerCapture(event.pointerId);
       }
     });
-    gift.addEventListener('click', collect);
+    gift.addEventListener('click', () => {
+      if (collect()) {
+        gift.remove();
+        popup.showModal();
+      }
+    });
     if (!reducedMotion.matches) {
-      gift.addEventListener('animationend', () => gift.remove(), { once: true });
+      gift.addEventListener('animationend', () => {
+        if (gift !== heldGift) gift.remove();
+      }, { once: true });
     }
     return true;
   }
 
+  function scheduleDrop() {
+    const delay = minDelay + Math.random() * (maxDelay - minDelay);
+    dropTimer = setTimeout(() => {
+      drop();
+      scheduleDrop();
+    }, delay);
+  }
+
   function startDrops() {
     if (drop()) {
-      interval = setInterval(drop, 2500);
+      scheduleDrop();
     } else {
       firstFrame = requestAnimationFrame(startDrops);
     }
@@ -81,8 +113,10 @@
 
   reducedMotion.addEventListener('change', () => {
     cancelAnimationFrame(firstFrame);
-    clearInterval(interval);
-    layer.replaceChildren();
+    clearTimeout(dropTimer);
+    for (const gift of layer.querySelectorAll('.gift')) {
+      if (gift !== heldGift) gift.remove();
+    }
     startDrops();
   });
   startDrops();
